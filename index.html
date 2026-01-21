@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Biaya Listrik PLN - Hitung Tagihan Listrik Bulanan</title>
+    <meta name="description" content="Kalkulator biaya listrik PLN untuk menghitung estimasi tagihan bulanan, analisis pemakaian alat elektronik, dan tips hemat listrik.">
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="currentColor"/>
+                    </svg>
+                    <h1>Kalkulator Listrik PLN</h1>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalDevices">0</span>
+                        <span class="stat-label">Perangkat</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalPower">0</span>
+                        <span class="stat-label">Watt</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Tariff Selector -->
+            <section class="card tariff-card">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor"/>
+                        <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z" fill="currentColor"/>
+                    </svg>
+                    Pilih Golongan Tarif PLN
+                </h2>
+                <div class="tariff-selector">
+                    <div class="tariff-option" data-tariff="450">
+                        <input type="radio" name="tariff" id="tariff-450" value="450">
+                        <label for="tariff-450">
+                            <div class="tariff-info">
+                                <span class="tariff-name">450 VA</span>
+                                <span class="tariff-price">Rp 415/kWh</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="tariff-option" data-tariff="900">
+                        <input type="radio" name="tariff" id="tariff-900" value="900" checked>
+                        <label for="tariff-900">
+                            <div class="tariff-info">
+                                <span class="tariff-name">900 VA</span>
+                                <span class="tariff-price">Rp 1.352/kWh</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="tariff-option" data-tariff="1300">
+                        <input type="radio" name="tariff" id="tariff-1300" value="1300">
+                        <label for="tariff-1300">
+                            <div class="tariff-info">
+                                <span class="tariff-name">1300 VA</span>
+                                <span class="tariff-price">Rp 1.444/kWh</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="tariff-option" data-tariff="2200">
+                        <input type="radio" name="tariff" id="tariff-2200" value="2200">
+                        <label for="tariff-2200">
+                            <div class="tariff-info">
+                                <span class="tariff-name">2200 VA</span>
+                                <span class="tariff-price">Rp 1.444/kWh</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Device Form -->
+            <section class="card add-device-card">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                    </svg>
+                    Tambah Perangkat Elektronik
+                </h2>
+                <form id="deviceForm" class="device-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="deviceName">Nama Perangkat</label>
+                            <input type="text" id="deviceName" placeholder="Contoh: Kulkas, AC, TV" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="devicePower">Daya (Watt)</label>
+                            <input type="number" id="devicePower" placeholder="Contoh: 100" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceHours">Jam/Hari</label>
+                            <input type="number" id="deviceHours" placeholder="Contoh: 8" min="0.1" step="0.1" max="24" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceQuantity">Jumlah</label>
+                            <input type="number" id="deviceQuantity" placeholder="1" min="1" value="1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                        </svg>
+                        Tambah Perangkat
+                    </button>
+                </form>
+            </section>
+
+            <!-- Devices List -->
+            <section class="card devices-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" fill="currentColor"/>
+                        </svg>
+                        Daftar Perangkat
+                    </h2>
+                    <button id="clearAllBtn" class="btn btn-secondary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/>
+                        </svg>
+                        Hapus Semua
+                    </button>
+                </div>
+                <div id="devicesList" class="devices-list">
+                    <div class="empty-state">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="currentColor" opacity="0.3"/>
+                        </svg>
+                        <p>Belum ada perangkat. Tambahkan perangkat elektronik Anda untuk mulai menghitung.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <div class="results-grid">
+                <!-- Cost Summary -->
+                <section class="card cost-card">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" fill="currentColor"/>
+                        </svg>
+                        Estimasi Biaya
+                    </h2>
+                    <div class="cost-summary">
+                        <div class="cost-item">
+                            <span class="cost-label">Konsumsi Harian</span>
+                            <span class="cost-value" id="dailyKwh">0 kWh</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Konsumsi Bulanan</span>
+                            <span class="cost-value" id="monthlyKwh">0 kWh</span>
+                        </div>
+                        <div class="cost-divider"></div>
+                        <div class="cost-item">
+                            <span class="cost-label">Biaya Harian</span>
+                            <span class="cost-value highlight" id="dailyCost">Rp 0</span>
+                        </div>
+                        <div class="cost-item total">
+                            <span class="cost-label">Biaya Bulanan</span>
+                            <span class="cost-value highlight large" id="monthlyCost">Rp 0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chart -->
+                <section class="card chart-card">
+                    <h2 class="card-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 13h2v8H3v-8zm4-6h2v14H7V7zm4-4h2v18h-2V3zm4 9h2v9h-2v-9zm4-5h2v14h-2V7z" fill="currentColor"/>
+                        </svg>
+                        Grafik Konsumsi Listrik
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="consumptionChart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tips Section -->
+            <section class="card tips-card">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z" fill="currentColor"/>
+                    </svg>
+                    Tips Hemat Listrik
+                </h2>
+                <div class="tips-grid" id="tipsList">
+                    <!-- Tips will be dynamically loaded -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Kalkulator Listrik PLN. Dibuat dengan ❤️ untuk Indonesia</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
